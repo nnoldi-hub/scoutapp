@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\TranscribeAnalysisJob;
 use App\Models\Analysis;
+use App\Models\Player;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -14,15 +15,18 @@ class AnalysisController extends Controller
     /** Lista analizelor utilizatorului logat */
     public function index(Request $request)
     {
-        $analyses = $request->user()->analyses()->latest()->paginate(20);
+        $analyses = $request->user()->analyses()->with('player')->latest()->paginate(20);
 
         return view('analyses.index', compact('analyses'));
     }
 
     /** Pagina cu butonul REC */
-    public function create()
+    public function create(Request $request)
     {
-        return view('analyses.create');
+        // Jucător preselectat când vii de pe fișa lui (?player=ID)
+        $player = $request->filled('player') ? Player::find($request->integer('player')) : null;
+
+        return view('analyses.create', compact('player'));
     }
 
     /** Primește fișierul audio trimis din browser și pornește transcrierea */
@@ -30,6 +34,7 @@ class AnalysisController extends Controller
     {
         $request->validate([
             'title' => ['nullable', 'string', 'max:150'],
+            'player_id' => ['nullable', 'integer', 'exists:players,id'],
             'duration_seconds' => ['nullable', 'integer', 'min:0', 'max:3600'],
             'audio' => [
                 'required',
@@ -47,10 +52,15 @@ class AnalysisController extends Controller
             'local' // disc privat: storage/app/private
         );
 
+        $player = $request->filled('player_id') ? Player::find($request->integer('player_id')) : null;
+
         $analysis = $request->user()->analyses()->create([
-            'title' => $request->filled('title')
-                ? $request->input('title')
-                : 'Analiză din '.now()->format('d.m.Y H:i'),
+            'player_id' => $player?->id,
+            'title' => match (true) {
+                $request->filled('title') => $request->input('title'),
+                $player !== null => 'Analiză: '.$player->name,
+                default => 'Analiză din '.now()->format('d.m.Y H:i'),
+            },
             'audio_path' => $path,
             'audio_mime' => $file->getMimeType(),
             'duration_seconds' => $request->integer('duration_seconds') ?: null,
@@ -70,7 +80,10 @@ class AnalysisController extends Controller
     {
         $this->ensureOwner($request, $analysis);
 
-        return view('analyses.show', compact('analysis'));
+        $analysis->load('player');
+        $players = Player::orderBy('name')->get(['id', 'name']);
+
+        return view('analyses.show', compact('analysis', 'players'));
     }
 
     /** Status în JSON — pagina îl verifică la câteva secunde cât timp se transcrie */
@@ -103,6 +116,7 @@ class AnalysisController extends Controller
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
+            'player_id' => ['nullable', 'integer', 'exists:players,id'],
             'transcript' => ['nullable', 'string', 'max:100000'],
         ]);
 

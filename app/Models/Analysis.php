@@ -45,6 +45,11 @@ class Analysis extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function player(): BelongsTo
+    {
+        return $this->belongsTo(Player::class);
+    }
+
     /** True cât timp transcrierea/analiza rulează în fundal */
     public function isProcessing(): bool
     {

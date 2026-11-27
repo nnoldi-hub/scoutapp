@@ -17,13 +17,16 @@
             </a>
 
             {{-- Statistici --}}
-            <div class="bg-white rounded-2xl shadow p-6 flex items-center justify-between">
-                <div>
-                    <div class="text-gray-500 text-sm">Analize înregistrate</div>
+            <div class="grid grid-cols-2 gap-4">
+                <a href="{{ route('analyses.index') }}" class="bg-white rounded-2xl shadow p-6 hover:bg-gray-50">
+                    <div class="text-gray-500 text-sm">🎙 Analize</div>
                     <div class="text-3xl font-bold text-gray-900">{{ $total }}</div>
-                </div>
-                <a href="{{ route('analyses.index') }}" class="text-indigo-600 font-semibold hover:underline">
-                    Vezi toate →
+                    <div class="text-indigo-600 text-sm font-semibold mt-1">Vezi toate →</div>
+                </a>
+                <a href="{{ route('players.index') }}" class="bg-white rounded-2xl shadow p-6 hover:bg-gray-50">
+                    <div class="text-gray-500 text-sm">⚽ Jucători</div>
+                    <div class="text-3xl font-bold text-gray-900">{{ $playersCount }}</div>
+                    <div class="text-indigo-600 text-sm font-semibold mt-1">Vezi lista →</div>
                 </a>
             </div>
 
@@ -36,7 +39,10 @@
                        class="flex items-center justify-between py-3 border-b last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded">
                         <div>
                             <div class="font-medium text-gray-900">{{ $analysis->title }}</div>
-                            <div class="text-sm text-gray-500">{{ $analysis->created_at->format('d.m.Y H:i') }}</div>
+                            <div class="text-sm text-gray-500">
+                                @if ($analysis->player) ⚽ {{ $analysis->player->name }} · @endif
+                                {{ $analysis->created_at->format('d.m.Y H:i') }}
+                            </div>
                         </div>
                         <span class="text-sm text-gray-600">{{ $analysis->durationLabel() }}</span>
                     </a>

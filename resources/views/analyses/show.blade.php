@@ -15,6 +15,44 @@
                 </div>
             @endif
 
+            {{-- Jucătorul analizat --}}
+            <div class="bg-white rounded-2xl shadow p-4" x-data="{ changing: false }">
+                <div class="flex items-center justify-between gap-3">
+                    @if ($analysis->player)
+                        <a href="{{ route('players.show', $analysis->player) }}" class="flex items-center gap-3 group">
+                            <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">
+                                {{ $analysis->player->initials() }}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-900 group-hover:underline">{{ $analysis->player->name }}</div>
+                                <div class="text-sm text-gray-500">{{ $analysis->player->subtitle() }}</div>
+                            </div>
+                        </a>
+                    @else
+                        <span class="text-gray-500">⚽ Nu ai ales încă jucătorul analizat.</span>
+                    @endif
+                    <button @click="changing = !changing" class="text-sm text-indigo-600 hover:underline shrink-0"
+                            x-text="changing ? 'Renunță' : '{{ $analysis->player ? 'Schimbă' : 'Alege jucătorul' }}'"></button>
+                </div>
+
+                <form x-show="changing" style="display: none" method="POST" action="{{ route('analyses.update', $analysis) }}"
+                      class="mt-4 flex gap-2">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="title" value="{{ $analysis->title }}">
+                    <select name="player_id" class="flex-1 border-gray-300 rounded-lg">
+                        <option value="">— fără jucător —</option>
+                        @foreach ($players as $p)
+                            <option value="{{ $p->id }}" @selected((int) $analysis->player_id === (int) $p->id)>{{ $p->name }}</option>
+                        @endforeach
+                    </select>
+                    <button class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold">Salvează</button>
+                </form>
+                <p x-show="changing" style="display: none" class="text-xs text-gray-500 mt-2">
+                    Nu e în listă? <a href="{{ route('players.create') }}" class="text-indigo-600 hover:underline">Adaugă jucătorul</a>.
+                </p>
+            </div>
+
             {{-- Player audio --}}
             <div class="bg-white rounded-2xl shadow p-6" x-data="{ rate: 1 }">
                 <div class="flex items-center justify-between mb-4">

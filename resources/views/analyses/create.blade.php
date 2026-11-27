@@ -5,11 +5,52 @@
 
     <div class="py-8">
         <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div x-data="recorder()" class="bg-white rounded-2xl shadow p-6 text-center space-y-6">
+            <div x-data="recorder(@js($player ? ['id' => $player->id, 'name' => $player->name, 'subtitle' => $player->subtitle()] : null))"
+                 class="bg-white rounded-2xl shadow p-6 text-center space-y-6">
+
+                {{-- Despre cine vorbește --}}
+                <div class="text-left space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">⚽ Despre cine vorbești?</label>
+
+                    {{-- Jucător ales --}}
+                    <template x-if="player">
+                        <div class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                            <div>
+                                <div class="font-semibold text-indigo-900" x-text="player.name"></div>
+                                <div class="text-sm text-indigo-700" x-text="player.subtitle"></div>
+                            </div>
+                            <button type="button" @click="clearPlayer()" :disabled="state === 'uploading'"
+                                    class="text-sm text-indigo-700 hover:underline">Schimbă</button>
+                        </div>
+                    </template>
+
+                    {{-- Căutare --}}
+                    <template x-if="!player">
+                        <div class="relative">
+                            <input type="text" x-model="query" @input.debounce.300ms="search()"
+                                   placeholder="Scrie numele jucătorului (ex: Musiala)"
+                                   class="w-full border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+
+                            <div x-show="query.length >= 2" class="absolute z-10 left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg overflow-hidden">
+                                <template x-for="p in results" :key="p.id">
+                                    <button type="button" @click="selectPlayer(p)" class="block w-full text-left px-3 py-2 hover:bg-gray-50">
+                                        <div class="font-medium text-gray-900" x-text="p.name"></div>
+                                        <div class="text-xs text-gray-500" x-text="p.subtitle"></div>
+                                    </button>
+                                </template>
+                                <button type="button" @click="quickAdd()" :disabled="adding"
+                                        class="block w-full text-left px-3 py-2 bg-gray-50 hover:bg-gray-100 text-indigo-700 font-medium border-t">
+                                    ➕ Adaugă „<span x-text="query"></span>” ca jucător nou
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                    <p class="text-xs text-gray-500">Poți și sări peste: alegi jucătorul mai târziu, de pe pagina analizei.</p>
+                </div>
 
                 <div>
                     <input type="text" x-model="title" maxlength="150"
-                           placeholder="Despre cine vorbești? (ex: Jamal Musiala)"
+                           placeholder="Titlu (opțional, ex: De ce va fi Musiala Balonul de Aur)"
                            class="w-full border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
                 </div>
 
@@ -59,8 +100,12 @@
     </div>
 
     <script>
-        function recorder() {
+        function recorder(initialPlayer) {
             return {
+                player: initialPlayer,
+                query: '',
+                results: [],
+                adding: false,
                 state: 'idle', // idle | recording | recorded | uploading
                 seconds: 0,
                 maxSeconds: 600,
@@ -76,6 +121,46 @@
                     const m = Math.floor(this.seconds / 60);
                     const s = this.seconds % 60;
                     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                },
+
+                async search() {
+                    if (this.query.trim().length < 2) { this.results = []; return; }
+                    const url = @js(route('players.search')) + '?q=' + encodeURIComponent(this.query.trim());
+                    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+                    if (res.ok) this.results = await res.json();
+                },
+
+                selectPlayer(p) {
+                    this.player = p;
+                    this.query = '';
+                    this.results = [];
+                },
+
+                clearPlayer() {
+                    this.player = null;
+                },
+
+                async quickAdd() {
+                    const name = this.query.trim();
+                    if (name.length < 2) return;
+                    this.adding = true;
+                    this.error = '';
+                    try {
+                        const res = await fetch(@js(route('players.store')), {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ name }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) { this.error = data.message || 'Nu am putut adăuga jucătorul.'; return; }
+                        this.selectPlayer(data);
+                    } finally {
+                        this.adding = false;
+                    }
                 },
 
                 pickMimeType() {
@@ -142,6 +227,7 @@
                     const form = new FormData();
                     form.append('audio', this.blob, 'analiza.' + ext);
                     form.append('title', this.title);
+                    form.append('player_id', this.player ? this.player.id : '');
                     form.append('duration_seconds', this.seconds);
 
                     try {

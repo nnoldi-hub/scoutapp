@@ -25,6 +25,9 @@
                         <div>
                             <div class="font-medium text-gray-900">{{ $analysis->title }}</div>
                             <div class="text-sm text-gray-500">
+                                @if ($analysis->player)
+                                    ⚽ {{ $analysis->player->name }} ·
+                                @endif
                                 {{ $analysis->created_at->format('d.m.Y H:i') }} · {{ $analysis->durationLabel() }}
                             </div>
                         </div>
