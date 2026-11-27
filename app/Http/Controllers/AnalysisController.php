@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Jobs\TranscribeAnalysisJob;
+use App\Models\Analysis;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class AnalysisController extends Controller
+{
+    /** Lista analizelor utilizatorului logat */
+    public function index(Request $request)
+    {
+        $analyses = $request->user()->analyses()->latest()->paginate(20);
+
+        return view('analyses.index', compact('analyses'));
+    }
+
+    /** Pagina cu butonul REC */
+    public function create()
+    {
+        return view('analyses.create');
+    }
+
+    /** Primește fișierul audio trimis din browser și pornește transcrierea */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => ['nullable', 'string', 'max:150'],
+            'duration_seconds' => ['nullable', 'integer', 'min:0', 'max:3600'],
+            'audio' => [
+                'required',
+                'file',
+                'max:20480', // 20 MB
+                'mimetypes:audio/webm,video/webm,audio/ogg,video/ogg,audio/mp4,video/mp4,audio/x-m4a,audio/aac,audio/mpeg,audio/wav,audio/x-wav',
+            ],
+        ]);
+
+        $file = $request->file('audio');
+
+        $path = $file->storeAs(
+            'analyses/'.$request->user()->id,
+            Str::uuid().'.'.$this->extensionFor($file),
+            'local' // disc privat: storage/app/private
+        );
+
+        $analysis = $request->user()->analyses()->create([
+            'title' => $request->filled('title')
+                ? $request->input('title')
+                : 'Analiză din '.now()->format('d.m.Y H:i'),
+            'audio_path' => $path,
+            'audio_mime' => $file->getMimeType(),
+            'duration_seconds' => $request->integer('duration_seconds') ?: null,
+            'status' => Analysis::STATUS_UPLOADED,
+        ]);
+
+        // Etapa 2: transcrierea rulează în fundal (queue)
+        TranscribeAnalysisJob::dispatch($analysis);
+
+        return response()->json([
+            'redirect' => route('analyses.show', $analysis),
+        ]);
+    }
+
+    /** Pagina unei analize (player audio + transcriere) */
+    public function show(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        return view('analyses.show', compact('analysis'));
+    }
+
+    /** Status în JSON — pagina îl verifică la câteva secunde cât timp se transcrie */
+    public function status(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        return response()->json([
+            'status' => $analysis->status,
+            'label' => $analysis->statusLabel(),
+            'processing' => $analysis->isProcessing(),
+        ]);
+    }
+
+    /** Repornește transcrierea (după o eroare sau pentru înregistrări vechi) */
+    public function transcribe(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        $analysis->update(['status' => Analysis::STATUS_UPLOADED, 'error_message' => null]);
+        TranscribeAnalysisJob::dispatch($analysis);
+
+        return redirect()->route('analyses.show', $analysis)->with('status', 'Transcrierea a pornit.');
+    }
+
+    /** Salvează corecturile făcute manual în transcriere (și titlul) */
+    public function update(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'transcript' => ['nullable', 'string', 'max:100000'],
+        ]);
+
+        $analysis->update($data);
+
+        return redirect()->route('analyses.show', $analysis)->with('status', 'Modificările au fost salvate.');
+    }
+
+    /** Servește fișierul audio (suportă derulare / Range requests) */
+    public function audio(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($analysis->audio_path), 404);
+
+        return response()->file($disk->path($analysis->audio_path), [
+            'Content-Type' => $analysis->audio_mime ?: 'audio/webm',
+        ]);
+    }
+
+    /** Șterge analiza și fișierul audio */
+    public function destroy(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        Storage::disk('local')->delete($analysis->audio_path);
+        $analysis->delete();
+
+        return redirect()->route('analyses.index')->with('status', 'Analiza a fost ștearsă.');
+    }
+
+    private function ensureOwner(Request $request, Analysis $analysis): void
+    {
+        abort_unless((int) $analysis->user_id === (int) $request->user()->id, 403);
+    }
+
+    /** Extensie sigură, recunoscută de API-ul de transcriere */
+    private function extensionFor(UploadedFile $file): string
+    {
+        $mime = (string) $file->getMimeType();
+
+        return match (true) {
+            str_contains($mime, 'webm') => 'webm',
+            str_contains($mime, 'ogg') => 'ogg',
+            str_contains($mime, 'mp4'), str_contains($mime, 'm4a') => 'mp4',
+            str_contains($mime, 'mpeg') => 'mp3',
+            str_contains($mime, 'wav') => 'wav',
+            default => 'webm',
+        };
+    }
+}
