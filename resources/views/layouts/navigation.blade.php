@@ -21,6 +21,9 @@
                     <x-nav-link :href="route('analyses.index')" :active="request()->routeIs('analyses.*')">
                         🎙 Analize
                     </x-nav-link>
+                    <x-nav-link :href="route('predictions.index')" :active="request()->routeIs('predictions.*')">
+                        🔮 Predicții
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -78,6 +81,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('analyses.index')" :active="request()->routeIs('analyses.*')">
                 🎙 Analize
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('predictions.index')" :active="request()->routeIs('predictions.*')">
+                🔮 Predicții
             </x-responsive-nav-link>
         </div>
 

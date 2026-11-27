@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PredictionController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -9,13 +11,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard', [
-        'recent' => auth()->user()->analyses()->with('player')->latest()->take(5)->get(),
-        'total' => auth()->user()->analyses()->count(),
-        'playersCount' => \App\Models\Player::count(),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -33,6 +29,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/analize/{analysis}/status', [AnalysisController::class, 'status'])->name('analyses.status');
     Route::post('/analize/{analysis}/transcrie', [AnalysisController::class, 'transcribe'])->name('analyses.transcribe');
     Route::patch('/analize/{analysis}', [AnalysisController::class, 'update'])->name('analyses.update');
+
+    // Etapa 4 - AI Scout
+    Route::post('/analize/{analysis}/analizeaza', [AnalysisController::class, 'analyze'])->name('analyses.analyze');
+    Route::post('/analize/{analysis}/jucator-detectat', [AnalysisController::class, 'linkDetectedPlayer'])->name('analyses.link-player');
+
+    // Etapa 5 - Predicții
+    Route::get('/predictii', [PredictionController::class, 'index'])->name('predictions.index');
+    Route::post('/predictii', [PredictionController::class, 'store'])->name('predictions.store');
+    Route::patch('/predictii/{prediction}', [PredictionController::class, 'update'])->name('predictions.update');
+    Route::post('/predictii/{prediction}/rezolva', [PredictionController::class, 'resolve'])->name('predictions.resolve');
+    Route::post('/predictii/{prediction}/redeschide', [PredictionController::class, 'reopen'])->name('predictions.reopen');
+    Route::delete('/predictii/{prediction}', [PredictionController::class, 'destroy'])->name('predictions.destroy');
 
     // Etapa 3 - Jucători (ruta /cauta trebuie să fie înaintea celei cu {player})
     Route::get('/jucatori', [PlayerController::class, 'index'])->name('players.index');

@@ -50,6 +50,26 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - [ ] Le reascultă / le arată prietenilor?
 
 ### Etapa 4: AI Scout (puncte forte, slabe, comparații, rezumat)
+- [ ] Job `AnalyzeTranscriptJob` pornit automat după transcriere
+- [ ] Prompt și model în `config/scouting.php` (`gpt-4o-mini`, schimbabil din `.env` cu `SCOUTING_ANALYSIS_MODEL`)
+- [ ] Raport: rezumat de 30 s / 2 min, potențial /10, puncte forte/slabe, comparații, rol ideal, cluburi, predicții, etichete
+- [ ] Detectarea jucătorului din vorbire (legare automată sau buton „Leagă analiza de el”)
+- [ ] Buton „Generează” / „Regenerează” (de ex. după corectarea transcrierii)
+- [ ] Fișa jucătorului: potențial mediu, puncte forte frecvente, comparații frecvente
+- [ ] Testat pe o analiză de 2-3 minute
+- [ ] Commit „Etapa 4”
+
+### Etapa 5: Predicții urmărite
+- [ ] Tabelul `predictions` (text, termen, status: pending / confirmed / failed, notă, sursă ai/manual)
+- [ ] Butonul „+ Urmărește” la predicțiile găsite de AI în raport
+- [ ] Pagina „🔮 Predicții”: statistici, predicție nouă de mână, secțiunile „De verificat”, „În așteptare”, „Istoric”
+- [ ] Marcare „S-a adeverit / Nu s-a adeverit” cu notă, plus redeschidere, editare, ștergere
+- [ ] Dashboard: precizie (%) + alertă pentru predicțiile ajunse la termen
+- [ ] Fișa jucătorului: predicțiile despre el
+- [ ] Testat: o predicție salvată din AI + una scrisă de mână + una marcată ca rezolvată
+- [ ] Commit „Etapa 5”
+
+### Etapa 6: Profil public + distribuire
 - [ ] (urmează)
 
 ## Decizii luate
@@ -61,6 +81,11 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - **2026-11-27:** Model de transcriere `whisper-1`, configurabil din `.env` (`SCOUTING_TRANSCRIBE_MODEL`).
 - **2026-11-27:** Jucătorii sunt comuni pentru toți utilizatorii (oricine poate adăuga și edita), dar fiecare își vede doar propriile analize până la Etapa 6 (publicare).
 - **2026-11-27:** Fără poze de jucători (drepturi de autor), ci avatar cu inițiale.
+- **2026-11-27:** Raportul AI se salvează în `analyses.ai_data` (JSON), iar rezumatul scurt și în `analyses.summary`. AI-ul are instrucțiuni să nu inventeze informații care nu apar în ce spune autorul.
+- **2026-11-27:** Dacă analiza AI eșuează, transcrierea rămâne vizibilă și apare un buton de reîncercare.
+- **2026-11-27:** Predicțiile AI nu se salvează automat: băiatul alege ce urmărește („+ Urmărește”). Termenul implicit e 31 decembrie din anul spus.
+- **2026-11-27:** Precizia = confirmate ÷ (confirmate + ratate). Cele în așteptare nu intră în calcul.
+- **2026-11-27:** Pagina principală are acum controller propriu (`DashboardController`) în loc de funcție în `routes/web.php`.
 
 ## Probleme întâlnite și soluții
 | Data | Problemă | Soluție |
@@ -76,7 +101,9 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - Etapa 0 + Etapa 1: proiect creat, Breeze instalat, înregistrare audio funcțională.
 - Etapa 2: transcriere automată funcțională (testată, `DONE` în 6 secunde).
 - Git inițializat, primul commit.
-- Am pregătit fișierele pentru Etapa 3 (jucători).
+- Etapa 3: jucători + meniu (arhiva completă `scouting-complet.zip`).
+- Etapa 4: AI Scout (de testat).
+- Etapa 5: predicții urmărite (de testat).
 
 ## Cum pornesc aplicația (3 terminale în VS Code)
 1. `npm run dev`

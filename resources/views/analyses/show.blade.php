@@ -84,6 +84,9 @@
                 </div>
             </div>
 
+            {{-- Etapa 4: raportul AI Scout --}}
+            @include('analyses._ai')
+
             {{-- Transcriere --}}
             <div class="bg-white rounded-2xl shadow p-6"
                  x-data="{
@@ -114,7 +117,7 @@
                     </div>
                 </div>
 
-                @if ($analysis->isProcessing())
+                @if ($analysis->isProcessing() && blank($analysis->transcript))
                     <div class="flex items-center gap-3 text-gray-600">
                         <svg class="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>

@@ -16,8 +16,19 @@
                 <div class="text-red-100 mt-1">Apasă și vorbește despre un jucător</div>
             </a>
 
+            {{-- Predicții ajunse la termen --}}
+            @if ($predictionStats['due'] > 0)
+                <a href="{{ route('predictions.index') }}"
+                   class="block bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 hover:bg-orange-100">
+                    <div class="font-semibold text-orange-900">
+                        ⏰ {{ $predictionStats['due'] }} {{ $predictionStats['due'] === 1 ? 'predicție a ajuns' : 'predicții au ajuns' }} la termen
+                    </div>
+                    <div class="text-sm text-orange-800">S-au adeverit? Marchează-le ca să-ți crească precizia →</div>
+                </a>
+            @endif
+
             {{-- Statistici --}}
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-3 gap-4">
                 <a href="{{ route('analyses.index') }}" class="bg-white rounded-2xl shadow p-6 hover:bg-gray-50">
                     <div class="text-gray-500 text-sm">🎙 Analize</div>
                     <div class="text-3xl font-bold text-gray-900">{{ $total }}</div>
@@ -27,6 +38,13 @@
                     <div class="text-gray-500 text-sm">⚽ Jucători</div>
                     <div class="text-3xl font-bold text-gray-900">{{ $playersCount }}</div>
                     <div class="text-indigo-600 text-sm font-semibold mt-1">Vezi lista →</div>
+                </a>
+                <a href="{{ route('predictions.index') }}" class="bg-white rounded-2xl shadow p-6 hover:bg-gray-50">
+                    <div class="text-gray-500 text-sm">🔮 Precizie</div>
+                    <div class="text-3xl font-bold text-gray-900">
+                        {{ $predictionStats['accuracy'] !== null ? $predictionStats['accuracy'].'%' : '—' }}
+                    </div>
+                    <div class="text-indigo-600 text-sm font-semibold mt-1">{{ $predictionStats['total'] }} predicții →</div>
                 </a>
             </div>
 

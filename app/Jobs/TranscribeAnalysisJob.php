@@ -60,9 +60,12 @@ class TranscribeAnalysisJob implements ShouldQueue
 
         $analysis->update([
             'transcript' => trim($response->text),
-            'status' => Analysis::STATUS_READY,
+            'status' => Analysis::STATUS_ANALYZING,
             'transcribed_at' => now(),
         ]);
+
+        // Etapa 4: AI Scout structurează analiza
+        AnalyzeTranscriptJob::dispatch($analysis);
     }
 
     public function failed(?Throwable $exception): void

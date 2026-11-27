@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\AnalyzeTranscriptJob;
 use App\Jobs\TranscribeAnalysisJob;
 use App\Models\Analysis;
 use App\Models\Player;
@@ -107,6 +108,37 @@ class AnalysisController extends Controller
         TranscribeAnalysisJob::dispatch($analysis);
 
         return redirect()->route('analyses.show', $analysis)->with('status', 'Transcrierea a pornit.');
+    }
+
+    /** Etapa 4: (re)generează raportul AI din transcriere */
+    public function analyze(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+        abort_if(blank($analysis->transcript), 422, 'Analiza nu are încă transcriere.');
+
+        $analysis->update(['status' => Analysis::STATUS_ANALYZING, 'error_message' => null]);
+        AnalyzeTranscriptJob::dispatch($analysis);
+
+        return redirect()->route('analyses.show', $analysis)->with('status', 'AI Scout analizează din nou.');
+    }
+
+    /** Etapa 4: creează (sau găsește) jucătorul detectat de AI și îl leagă de analiză */
+    public function linkDetectedPlayer(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        $name = trim((string) data_get($analysis->ai_data, 'player_name'));
+        abort_if($name === '', 422, 'AI-ul nu a detectat niciun jucător.');
+
+        $player = Player::where('name', $name)->first()
+            ?? Player::create(['name' => $name, 'created_by' => $request->user()->id]);
+
+        $analysis->update([
+            'player_id' => $player->id,
+            'title' => str_starts_with($analysis->title, 'Analiză din ') ? 'Analiză: '.$player->name : $analysis->title,
+        ]);
+
+        return redirect()->route('analyses.show', $analysis)->with('status', $player->name.' a fost legat de această analiză.');
     }
 
     /** Salvează corecturile făcute manual în transcriere (și titlul) */

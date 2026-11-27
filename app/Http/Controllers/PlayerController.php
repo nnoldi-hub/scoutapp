@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Player;
+use App\Models\Prediction;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -68,7 +69,12 @@ class PlayerController extends Controller
             ->latest()
             ->get();
 
-        return view('players.show', compact('player', 'analyses'));
+        $predictions = Prediction::forUser($request->user()->id)
+            ->where('player_id', $player->id)
+            ->latest()
+            ->get();
+
+        return view('players.show', compact('player', 'analyses', 'predictions'));
     }
 
     public function edit(Player $player)
