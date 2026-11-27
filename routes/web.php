@@ -73,3 +73,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Înregistrarea e închisă (vezi config/scouting.php → registration_open).
+// Rutele de mai jos o înlocuiesc pe cea din auth.php: /register răspunde „pagina nu există”.
+if (! config('scouting.registration_open')) {
+    Route::get('register', fn () => abort(404))->middleware('guest');
+    Route::post('register', fn () => abort(404))->middleware('guest');
+}

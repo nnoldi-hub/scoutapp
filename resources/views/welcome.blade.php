@@ -47,9 +47,9 @@
                     <a href="{{ route('dashboard') }}" class="{{ $scout ? 'text-white hover:underline' : 'bg-white text-gray-900 px-4 py-2 rounded-lg hover:bg-green-50' }}">Aplicația mea →</a>
                 @else
                     <a href="{{ route('login') }}" class="text-white hover:underline">Intră în cont</a>
-                    @unless ($scout)
+                    @if (! $scout && config('scouting.registration_open'))
                         <a href="{{ route('register') }}" class="hidden sm:inline bg-white text-gray-900 px-4 py-2 rounded-lg hover:bg-green-50">Devino scout</a>
-                    @endunless
+                    @endif
                 @endauth
             </nav>
         </div>

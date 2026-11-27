@@ -26,7 +26,7 @@
                         <a href="{{ route('analyses.create') }}" class="text-center bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold text-lg px-7 py-4 rounded-xl shadow-lg">
                             🎙 Înregistrează o analiză
                         </a>
-                    @else
+                    @elseif (config('scouting.registration_open'))
                         <a href="{{ route('register') }}" class="text-center bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold text-lg px-7 py-4 rounded-xl shadow-lg">
                             Devino scout, gratuit
                         </a>
@@ -187,10 +187,12 @@
         <div class="max-w-4xl mx-auto px-5 py-20 text-center">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Ai ochi pentru talent?</h2>
             <p class="mt-4 text-lg text-gray-300">Demonstrează-l. Fiecare predicție confirmată rămâne în profilul tău.</p>
-            <a href="{{ auth()->check() ? route('analyses.create') : route('register') }}"
-               class="inline-block mt-8 bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold text-lg px-8 py-4 rounded-xl">
-                {{ auth()->check() ? '🎙 Înregistrează o analiză' : 'Începe acum, gratuit' }}
-            </a>
+            @if (auth()->check() || config('scouting.registration_open'))
+                <a href="{{ auth()->check() ? route('analyses.create') : route('register') }}"
+                   class="inline-block mt-8 bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold text-lg px-8 py-4 rounded-xl">
+                    {{ auth()->check() ? '🎙 Înregistrează o analiză' : 'Începe acum, gratuit' }}
+                </a>
+            @endif
         </div>
     </section>
 

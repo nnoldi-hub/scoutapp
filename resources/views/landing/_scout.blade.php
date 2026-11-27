@@ -240,6 +240,7 @@
             </ul>
             <p class="mt-8 text-sm text-gray-400">
                 Fiecare cerere e citită personal, iar răspunsul vine pe emailul pe care îl lași în formular.
+                Rapoartele complete și analizele la cerere se oferă contra cost; detaliile le primești în răspuns.
             </p>
         </div>
 
@@ -310,7 +311,8 @@
     </div>
 </section>
 
-{{-- ================= Despre platformă (scurt) ================= --}}
+{{-- ================= Despre platformă (doar dacă înregistrarea e deschisă) ================= --}}
+@if (config('scouting.registration_open'))
 <section class="py-16">
     <div class="max-w-4xl mx-auto px-5 text-center">
         <h2 class="text-2xl font-extrabold">Ești și tu pasionat de fotbal?</h2>
@@ -323,3 +325,4 @@
         </a>
     </div>
 </section>
+@endif

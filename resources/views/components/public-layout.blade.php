@@ -33,7 +33,11 @@
             @auth
                 <a href="{{ route('dashboard') }}" class="text-sm text-indigo-600 font-semibold hover:underline">Aplicația mea →</a>
             @else
-                <a href="{{ route('register') }}" class="text-sm bg-gray-900 text-white px-3 py-1.5 rounded-lg font-semibold">Devino scout</a>
+                @if (config('scouting.registration_open'))
+                    <a href="{{ route('register') }}" class="text-sm bg-gray-900 text-white px-3 py-1.5 rounded-lg font-semibold">Devino scout</a>
+                @else
+                    <a href="{{ url('/') }}#acces" class="text-sm bg-gray-900 text-white px-3 py-1.5 rounded-lg font-semibold">Cere un raport</a>
+                @endif
             @endauth
         </div>
     </nav>

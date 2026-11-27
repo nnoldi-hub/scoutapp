@@ -136,6 +136,8 @@ cd /home/rlwrgzez/repositories/scoutapp && /opt/alt/php83/usr/bin/php artisan qu
 - **2026-11-27:** Setările profilului se salvează cu `forceFill`, deci `User.php` nu trebuie modificat.
 - **2026-11-27:** Pe pagina lui David nu apar date de contact, vârstă, școală sau oraș. Cererile de acces ajung în aplicație, iar răspunsul se trimite pe email, de către familie / David.
 - **2026-11-27:** Aprobarea unei cereri e deocamdată doar o evidență; rapoartele private se trimit manual. (Idee viitoare: link privat cu acces temporar.)
+- **2026-11-27:** **Aplicația e folosită doar de David.** Înregistrarea de conturi noi e închisă (`/register` → 404) și butoanele „Devino scout” sunt ascunse. Venitul vine din rapoartele cerute prin formularul „Cere acces”. Se poate redeschide cu `SCOUTING_REGISTRATION_OPEN=true` în `.env`.
+- **2026-11-27:** Costurile OpenAI: aprox. 3–4 cenți pentru o analiză de 5 minute (transcriere + raport). Limită lunară setată în contul OpenAI.
 
 ## Probleme întâlnite și soluții
 | Data | Problemă | Soluție |
@@ -163,6 +165,7 @@ cd /home/rlwrgzez/repositories/scoutapp && /opt/alt/php83/usr/bin/php artisan qu
 - 🚀 Aplicația pusă online pe scoutapp.ro (Hostico).
 - Pagina de prezentare + script `deploy.sh`.
 - Pagina principală devine pagina lui David, cu formular „Cere acces” și căsuța de solicitări.
+- Înregistrare închisă: aplicația e doar pentru David.
 
 ## Cum pornesc aplicația (3 terminale în VS Code)
 1. `npm run dev`

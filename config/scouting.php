@@ -9,6 +9,12 @@ return [
     'featured_scout' => env('SCOUTING_FEATURED_SCOUT'),
 
     /*
+    | Înregistrarea de conturi noi. Implicit ÎNCHISĂ: aplicația e folosită doar de David.
+    | Pentru a o deschide mai târziu: SCOUTING_REGISTRATION_OPEN=true în .env
+    */
+    'registration_open' => (bool) env('SCOUTING_REGISTRATION_OPEN', false),
+
+    /*
     | Setări pentru transcrierea automată (Etapa 2).
     | Se pot schimba din .env fără să modifici codul.
     */
