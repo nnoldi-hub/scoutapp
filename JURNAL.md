@@ -70,6 +70,20 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - [ ] Commit „Etapa 5”
 
 ### Etapa 6: Profil public + distribuire
+- [ ] Coloane noi în `users`: `username`, `bio`, `profile_public`
+- [ ] Pagina „🪪 Profil scout”: nume de utilizator, descriere, comutator public/privat
+- [ ] Profil public `/scout/{username}`: statistici, precizie, analize publice, predicții
+- [ ] Pagină publică pentru fiecare analiză: audio, raport AI, transcriere
+- [ ] Buton „🌍 Publică / 🔒 Fă-o privată” pe fiecare analiză (implicit privată)
+- [ ] Distribuire: WhatsApp, copiere link, meniul de distribuire al telefonului
+- [ ] Previzualizare pentru proprietar chiar dacă profilul e privat
+- [ ] Testat: profil activat, o analiză publicată, pagina deschisă într-o fereastră incognito
+- [ ] Commit „Etapa 6”
+
+### Următorul pas important: aplicația online (hosting)
+- [ ] Linkurile de profil funcționează doar după publicarea pe internet (domeniu + server)
+
+### Etapa 7: Comunitate (like, comentarii, urmăritori, feed)
 - [ ] (urmează)
 
 ## Decizii luate
@@ -86,6 +100,9 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - **2026-11-27:** Predicțiile AI nu se salvează automat: băiatul alege ce urmărește („+ Urmărește”). Termenul implicit e 31 decembrie din anul spus.
 - **2026-11-27:** Precizia = confirmate ÷ (confirmate + ratate). Cele în așteptare nu intră în calcul.
 - **2026-11-27:** Pagina principală are acum controller propriu (`DashboardController`) în loc de funcție în `routes/web.php`.
+- **2026-11-27:** Totul e privat implicit: profilul trebuie activat, iar fiecare analiză publicată separat. Un profil privat răspunde cu 404 („nu există”) pentru alții.
+- **2026-11-27:** Pe profilul public apar toate predicțiile (sunt „CV-ul” scoutului), dar doar analizele marcate publice.
+- **2026-11-27:** Setările profilului se salvează cu `forceFill`, deci `User.php` nu trebuie modificat.
 
 ## Probleme întâlnite și soluții
 | Data | Problemă | Soluție |
@@ -104,6 +121,7 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - Etapa 3: jucători + meniu (arhiva completă `scouting-complet.zip`).
 - Etapa 4: AI Scout (de testat).
 - Etapa 5: predicții urmărite (de testat).
+- Etapa 6: profil public + distribuire (de testat).
 
 ## Cum pornesc aplicația (3 terminale în VS Code)
 1. `npm run dev`

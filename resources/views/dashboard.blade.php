@@ -48,6 +48,27 @@
                 </a>
             </div>
 
+            {{-- Etapa 6: profil public --}}
+            @php($me = auth()->user())
+            <div class="bg-white rounded-2xl shadow p-6 flex items-center justify-between gap-3">
+                <div>
+                    <div class="font-semibold text-gray-800">🪪 Profilul meu de scout</div>
+                    <div class="text-sm text-gray-500">
+                        @if (! $me->username)
+                            Alege-ți un nume și fă-ți profilul public, ca să-l poți trimite prietenilor.
+                        @else
+                            {{ $me->profile_public ? '🌍 Public' : '🔒 Privat' }} · /scout/{{ $me->username }}
+                        @endif
+                    </div>
+                </div>
+                <div class="flex gap-3 shrink-0 text-sm font-semibold">
+                    @if ($me->username)
+                        <a href="{{ route('scout.show', $me->username) }}" class="text-indigo-600 hover:underline">Vezi</a>
+                    @endif
+                    <a href="{{ route('scout.edit') }}" class="text-indigo-600 hover:underline">Setări</a>
+                </div>
+            </div>
+
             {{-- Ultimele analize --}}
             <div class="bg-white rounded-2xl shadow p-6">
                 <h3 class="font-semibold text-gray-800 mb-4">Ultimele analize</h3>

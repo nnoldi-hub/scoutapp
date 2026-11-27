@@ -31,8 +31,8 @@
                                 {{ $analysis->created_at->format('d.m.Y H:i') }} · {{ $analysis->durationLabel() }}
                             </div>
                         </div>
-                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-gray-100 text-gray-700">
-                            {{ $analysis->statusLabel() }}
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-gray-100 text-gray-700 shrink-0">
+                            {{ $analysis->is_public ? '🌍' : '🔒' }} {{ $analysis->statusLabel() }}
                         </span>
                     </a>
                 @empty

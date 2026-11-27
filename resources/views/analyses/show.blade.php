@@ -159,6 +159,47 @@
                 @endif
             </div>
 
+            {{-- Etapa 6: publicare pe profilul public --}}
+            @php($me = auth()->user())
+            <div class="bg-white rounded-2xl shadow p-6 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-gray-800">
+                            {{ $analysis->is_public ? '🌍 Analiză publică' : '🔒 Analiză privată' }}
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            {{ $analysis->is_public ? 'Apare pe profilul tău public, cu înregistrarea vocii.' : 'O vezi doar tu.' }}
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ route('analyses.visibility', $analysis) }}">
+                        @csrf
+                        <button class="px-4 py-2 rounded-lg text-sm font-semibold {{ $analysis->is_public ? 'border border-gray-300 text-gray-700' : 'bg-indigo-600 text-white hover:bg-indigo-700' }}">
+                            {{ $analysis->is_public ? '🔒 Fă-o privată' : '🌍 Publică' }}
+                        </button>
+                    </form>
+                </div>
+
+                @if (! $me->username)
+                    <p class="text-sm text-yellow-800 bg-yellow-50 rounded p-2">
+                        Ca să distribui analize, alege-ți întâi un nume de utilizator în
+                        <a href="{{ route('scout.edit') }}" class="underline font-semibold">Profil scout</a>.
+                    </p>
+                @elseif ($analysis->is_public)
+                    @if (! $me->profile_public)
+                        <p class="text-sm text-yellow-800 bg-yellow-50 rounded p-2">
+                            Profilul tău e încă privat, deci alții nu pot deschide linkul.
+                            <a href="{{ route('scout.edit') }}" class="underline font-semibold">Activează profilul public</a>.
+                        </p>
+                    @endif
+                    <a href="{{ route('scout.analysis', [$me->username, $analysis]) }}" target="_blank"
+                       class="text-sm text-indigo-600 hover:underline">👁 Vezi pagina publică</a>
+                    @include('scout._share', [
+                        'shareUrl' => route('scout.analysis', [$me->username, $analysis]),
+                        'shareText' => $analysis->title.' (analiză de '.$me->name.'):',
+                    ])
+                @endif
+            </div>
+
             {{-- Ștergere --}}
             <form method="POST" action="{{ route('analyses.destroy', $analysis) }}"
                   onsubmit="return confirm('Sigur ștergi această analiză?')" class="text-right">

@@ -43,8 +43,11 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-dropdown-link :href="route('scout.edit')">
+                            🪪 Profil scout
+                        </x-dropdown-link>
                         <x-dropdown-link :href="route('profile.edit')">
-                            Profil
+                            Cont și parolă
                         </x-dropdown-link>
 
                         <form method="POST" action="{{ route('logout') }}">
@@ -94,8 +97,11 @@
             </div>
 
             <div class="mt-3 space-y-1">
+                <x-responsive-nav-link :href="route('scout.edit')">
+                    🪪 Profil scout
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    Profil
+                    Cont și parolă
                 </x-responsive-nav-link>
 
                 <form method="POST" action="{{ route('logout') }}">

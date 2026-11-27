@@ -141,6 +141,24 @@ class AnalysisController extends Controller
         return redirect()->route('analyses.show', $analysis)->with('status', $player->name.' a fost legat de această analiză.');
     }
 
+    /** Etapa 6: publică / ascunde analiza pe profilul public */
+    public function toggleVisibility(Request $request, Analysis $analysis)
+    {
+        $this->ensureOwner($request, $analysis);
+
+        $analysis->update(['is_public' => ! $analysis->is_public]);
+
+        $message = $analysis->is_public
+            ? '🌍 Analiza este acum publică pe profilul tău.'
+            : '🔒 Analiza este din nou privată.';
+
+        if ($analysis->is_public && ! $request->user()->profile_public) {
+            $message .= ' Atenție: profilul tău de scout e încă privat. Îl activezi din „Profil scout”.';
+        }
+
+        return redirect()->route('analyses.show', $analysis)->with('status', $message);
+    }
+
     /** Salvează corecturile făcute manual în transcriere (și titlul) */
     public function update(Request $request, Analysis $analysis)
     {

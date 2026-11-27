@@ -5,11 +5,17 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PredictionController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ScoutProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Etapa 6 - Profil public de scout (fără login)
+Route::get('/scout/{username}', [ScoutProfileController::class, 'show'])->name('scout.show');
+Route::get('/scout/{username}/analiza/{analysis}', [ScoutProfileController::class, 'analysis'])->name('scout.analysis');
+Route::get('/scout/{username}/analiza/{analysis}/audio', [ScoutProfileController::class, 'audio'])->name('scout.audio');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -33,6 +39,11 @@ Route::middleware('auth')->group(function () {
     // Etapa 4 - AI Scout
     Route::post('/analize/{analysis}/analizeaza', [AnalysisController::class, 'analyze'])->name('analyses.analyze');
     Route::post('/analize/{analysis}/jucator-detectat', [AnalysisController::class, 'linkDetectedPlayer'])->name('analyses.link-player');
+
+    // Etapa 6 - Setări profil scout + publicare analize
+    Route::get('/profil-scout', [ScoutProfileController::class, 'edit'])->name('scout.edit');
+    Route::patch('/profil-scout', [ScoutProfileController::class, 'update'])->name('scout.update');
+    Route::post('/analize/{analysis}/vizibilitate', [AnalysisController::class, 'toggleVisibility'])->name('analyses.visibility');
 
     // Etapa 5 - Predicții
     Route::get('/predictii', [PredictionController::class, 'index'])->name('predictions.index');
