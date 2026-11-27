@@ -46,6 +46,9 @@
                         <x-dropdown-link :href="route('scout.edit')">
                             🪪 Profil scout
                         </x-dropdown-link>
+                        <x-dropdown-link :href="route('access-requests.index')">
+                            📬 Solicitări de acces
+                        </x-dropdown-link>
                         <x-dropdown-link :href="route('profile.edit')">
                             Cont și parolă
                         </x-dropdown-link>
@@ -99,6 +102,9 @@
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('scout.edit')">
                     🪪 Profil scout
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('access-requests.index')">
+                    📬 Solicitări de acces
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('profile.edit')">
                     Cont și parolă

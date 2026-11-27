@@ -80,8 +80,39 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - [ ] Testat: profil activat, o analiză publicată, pagina deschisă într-o fereastră incognito
 - [ ] Commit „Etapa 6”
 
-### Următorul pas important: aplicația online (hosting)
-- [ ] Linkurile de profil funcționează doar după publicarea pe internet (domeniu + server)
+### ✅ Aplicația online: https://scoutapp.ro (2026-11-27)
+- [x] Domeniu `scoutapp.ro`, hosting Hostico (cPanel), domeniu addon pe contul `modulia.ro`
+- [x] Cod pe GitHub: `nnoldi-hub/scoutapp`, clonat în `~/repositories/scoutapp`
+- [x] Document Root pentru scoutapp.ro: `repositories/scoutapp/public`
+- [x] Bază de date `rlwrgzez_scoutapp`, utilizator `rlwrgzez_david`, migrări rulate
+- [ ] SSL (AutoSSL) activ: lacăt pe https://scoutapp.ro
+- [ ] Cron pentru coadă (o dată pe minut)
+- [ ] Extensii PHP + limită de upload 20M verificate
+- [ ] Testat de pe telefon: înregistrare → transcriere → raport AI
+
+### Pagina de prezentare (landing): pagina lui David
+- [ ] `scoutapp.ro` arată pagina de prezentare în loc de pagina de start Laravel
+- [ ] Prezentarea lui David: textul vine din „Profil scout → Despre mine”, cifrele se calculează automat
+- [ ] „Cum citești rapoartele mele”: explicația secțiunilor + exemplu de raport
+- [ ] Rapoarte publice (ultimele 6) + istoricul predicțiilor
+- [ ] Formularul „Cere acces”, cu protecție anti-spam (câmp capcană + max. 5 cereri pe oră de la același IP)
+- [ ] Căsuța „📬 Solicitări de acces” în aplicație: aprobă / respinge / notițe / răspuns pe email
+- [ ] Pe server: `SCOUTING_FEATURED_SCOUT=<username-ul lui David>` în `.env` + profil public activat
+- [ ] Dacă variabila lipsește, pagina arată varianta generală ScoutPro
+
+## Publicare pe server (de fiecare dată)
+Pe calculator: `git add .` → `git commit -m "..."` → `git push`
+Pe server (Terminal cPanel):
+```
+cd ~/repositories/scoutapp
+bash deploy.sh
+```
+Scriptul pune site-ul în mentenanță, ia codul nou, instalează pachetele, construiește stilurile, rulează migrările, optimizează și repune site-ul online.
+
+Cron (cPanel → Cron Jobs, Once Per Minute):
+```
+cd /home/rlwrgzez/repositories/scoutapp && /opt/alt/php83/usr/bin/php artisan queue:work --stop-when-empty --max-time=50 >/dev/null 2>&1
+```
 
 ### Etapa 7: Comunitate (like, comentarii, urmăritori, feed)
 - [ ] (urmează)
@@ -103,6 +134,8 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - **2026-11-27:** Totul e privat implicit: profilul trebuie activat, iar fiecare analiză publicată separat. Un profil privat răspunde cu 404 („nu există”) pentru alții.
 - **2026-11-27:** Pe profilul public apar toate predicțiile (sunt „CV-ul” scoutului), dar doar analizele marcate publice.
 - **2026-11-27:** Setările profilului se salvează cu `forceFill`, deci `User.php` nu trebuie modificat.
+- **2026-11-27:** Pe pagina lui David nu apar date de contact, vârstă, școală sau oraș. Cererile de acces ajung în aplicație, iar răspunsul se trimite pe email, de către familie / David.
+- **2026-11-27:** Aprobarea unei cereri e deocamdată doar o evidență; rapoartele private se trimit manual. (Idee viitoare: link privat cu acces temporar.)
 
 ## Probleme întâlnite și soluții
 | Data | Problemă | Soluție |
@@ -112,6 +145,11 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 | 2026-11-27 | `cURL error 60: SSL certificate problem` la OpenAI | `cacert.pem` în `C:\n\laragon\etc\ssl\` + `curl.cainfo` și `openssl.cafile` adăugate în `php.ini` cu `Add-Content` |
 | 2026-11-27 | Transcrierea rămânea la „Audio salvat” | Terminalul 3 (`queue:listen`) nu rula. Trebuie pornit de fiecare dată. |
 | 2026-11-27 | `git: not a git repository` | Lipsea `git init` |
+| 2026-11-27 | Server: `composer install` → `escapeshellarg()` nedefinită | Hostico o dezactivează; rulăm `php -d disable_functions= ~/bin/composer ...` (inclus în `deploy.sh`) |
+| 2026-11-27 | Server: comenzile `artisan` nu afișau nimic | Lipsea folderul `vendor` (`composer install` nu rulase) |
+| 2026-11-27 | Server: `No APP_KEY variable was found` | `APP_KEY=` lipsea din `.env` și s-a lipit de linia de deasupra; adăugat pe linie nouă, apoi `key:generate --force` |
+| 2026-11-27 | ⚠️ Mutasem `public_html` (site-ul modulia.ro + celelalte) | Refăcut imediat. Pe acest cont rulează și alte site-uri, deci **nu se atinge `public_html`**! |
+| 2026-11-27 | Server: eroare 500 de la Apache | Linia `Options -MultiViews -Indexes` din `public/.htaccess` nu e permisă la Hostico; scoasă |
 
 ## Jurnal pe zile
 ### 2026-11-27
@@ -122,6 +160,9 @@ Aici notăm ce am făcut, ce am decis și ce urmează. Se actualizează la final
 - Etapa 4: AI Scout (de testat).
 - Etapa 5: predicții urmărite (de testat).
 - Etapa 6: profil public + distribuire (de testat).
+- 🚀 Aplicația pusă online pe scoutapp.ro (Hostico).
+- Pagina de prezentare + script `deploy.sh`.
+- Pagina principală devine pagina lui David, cu formular „Cere acces” și căsuța de solicitări.
 
 ## Cum pornesc aplicația (3 terminale în VS Code)
 1. `npm run dev`

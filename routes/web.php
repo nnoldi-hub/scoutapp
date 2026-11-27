@@ -1,16 +1,20 @@
 <?php
 
+use App\Http\Controllers\AccessRequestController;
 use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PredictionController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScoutProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Pagina publică de prezentare
+Route::get('/', LandingController::class)->name('home');
+Route::post('/cere-acces', [AccessRequestController::class, 'store'])
+    ->middleware('throttle:5,60')   // max. 5 cereri pe oră de la același IP
+    ->name('access-requests.store');
 
 // Etapa 6 - Profil public de scout (fără login)
 Route::get('/scout/{username}', [ScoutProfileController::class, 'show'])->name('scout.show');
@@ -44,6 +48,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil-scout', [ScoutProfileController::class, 'edit'])->name('scout.edit');
     Route::patch('/profil-scout', [ScoutProfileController::class, 'update'])->name('scout.update');
     Route::post('/analize/{analysis}/vizibilitate', [AnalysisController::class, 'toggleVisibility'])->name('analyses.visibility');
+
+    // Solicitări de acces primite de pe pagina principală
+    Route::get('/solicitari', [AccessRequestController::class, 'index'])->name('access-requests.index');
+    Route::patch('/solicitari/{accessRequest}', [AccessRequestController::class, 'update'])->name('access-requests.update');
 
     // Etapa 5 - Predicții
     Route::get('/predictii', [PredictionController::class, 'index'])->name('predictions.index');

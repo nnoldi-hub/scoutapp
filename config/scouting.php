@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Etapa 7 - Scoutul prezentat pe pagina principală (username din „Profil scout”).
+    | Ex. în .env: SCOUTING_FEATURED_SCOUT=david
+    */
+    'featured_scout' => env('SCOUTING_FEATURED_SCOUT'),
+
+    /*
     | Setări pentru transcrierea automată (Etapa 2).
     | Se pot schimba din .env fără să modifici codul.
     */

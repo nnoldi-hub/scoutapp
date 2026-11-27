@@ -1,7 +1,5 @@
 <IfModule mod_rewrite.c>
-    <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
-    </IfModule>
+    # Linia „Options -MultiViews -Indexes” a fost scoasă: Hostico nu o permite (eroare 500).
 
     RewriteEngine On
 

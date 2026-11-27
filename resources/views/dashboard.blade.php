@@ -16,6 +16,17 @@
                 <div class="text-red-100 mt-1">Apasă și vorbește despre un jucător</div>
             </a>
 
+            {{-- Solicitări noi de acces --}}
+            @if ($newRequests > 0)
+                <a href="{{ route('access-requests.index') }}"
+                   class="block bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 hover:bg-indigo-100">
+                    <div class="font-semibold text-indigo-900">
+                        📬 {{ $newRequests }} {{ $newRequests === 1 ? 'solicitare nouă' : 'solicitări noi' }} de acces
+                    </div>
+                    <div class="text-sm text-indigo-800">Cineva vrea să-ți vadă evaluările. Vezi cine →</div>
+                </a>
+            @endif
+
             {{-- Predicții ajunse la termen --}}
             @if ($predictionStats['due'] > 0)
                 <a href="{{ route('predictions.index') }}"
